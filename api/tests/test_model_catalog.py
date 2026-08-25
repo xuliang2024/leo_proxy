@@ -12,8 +12,8 @@ from video_task_service.config import Settings, get_settings
 from video_task_service.upstream import LeonardoUpstream
 
 
-def test_default_leonardo_schema_tracks_active_web_release() -> None:
-    assert Settings.model_fields["leonardo_schema_version"].default == "latest"
+def test_default_leonardo_schema_matches_current_browser_capture() -> None:
+    assert Settings.model_fields["leonardo_schema_version"].default == "1.274.2"
 
 
 @pytest.mark.asyncio

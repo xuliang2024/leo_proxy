@@ -177,6 +177,62 @@ def test_gpt_image_2_image_mode_requires_one_to_six_references() -> None:
 
 
 @pytest.mark.asyncio
+async def test_leonardo_submit_requests_and_falls_back_to_structured_cost() -> None:
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["body"] = json.loads(request.read())
+        return httpx.Response(
+            200,
+            json={
+                "data": {
+                    "generate": {
+                        "generationId": "image-generation",
+                        "apiCreditCost": None,
+                        "cost": {
+                            "amount": 65,
+                            "unit": "TOKEN",
+                            "__typename": "GenerationCost",
+                        },
+                    }
+                }
+            },
+        )
+
+    upstream = LeonardoUpstream(Settings())
+    await upstream._client.aclose()
+    upstream._client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    try:
+        result = await upstream.submit(
+            token="token",
+            model="gpt-image-2",
+            task_input={
+                "request": {
+                    "model": "gpt-image-2",
+                    "public": True,
+                    "parameters": {"prompt": "A blue paper airplane"},
+                }
+            },
+        )
+    finally:
+        await upstream.close()
+
+    body = captured["body"]
+    assert isinstance(body, dict)
+    assert "cost {" in body["query"]
+    assert result.generation_id == "image-generation"
+    assert result.api_credit_cost == 65
+    assert result.response == {
+        "apiCreditCost": None,
+        "cost": {
+            "amount": 65,
+            "unit": "TOKEN",
+            "__typename": "GenerationCost",
+        },
+    }
+
+
+@pytest.mark.asyncio
 async def test_leonardo_poll_returns_completed_image_media() -> None:
     calls = 0
 

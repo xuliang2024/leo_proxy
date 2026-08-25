@@ -24,10 +24,10 @@ class Settings(BaseSettings):
     upstream_mode: str = "mock"
     service_version: str = "0.1.0"
     leonardo_graphql_url: str = "https://api.leonardo.ai/v1/graphql"
-    # Leonardo's current Web client resolves the active model-matrix release
-    # through the moving "latest" schema.  Pinning the retired 1.255.2 release
-    # now makes otherwise valid Generate mutations fail with an upstream 500.
-    leonardo_schema_version: str = "latest"
+    # Keep the private GraphQL schema aligned with the browser request shape we
+    # regression-test.  "latest" can move independently of the deployed
+    # request builder and has previously hidden parameter incompatibilities.
+    leonardo_schema_version: str = "1.274.2"
     media_max_image_bytes: int = Field(default=30 * 1024 * 1024, ge=1)
     media_max_audio_bytes: int = Field(default=30 * 1024 * 1024, ge=1)
     media_max_video_bytes: int = Field(default=200 * 1024 * 1024, ge=1)

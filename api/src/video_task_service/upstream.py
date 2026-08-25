@@ -601,6 +601,11 @@ class LeonardoUpstream:
   generate(request: $request) {
     apiCreditCost
     generationId
+    cost {
+      amount
+      unit
+      __typename
+    }
     __typename
   }
 }"""
@@ -676,7 +681,7 @@ class LeonardoUpstream:
                 "x-leo-schema-version": settings.leonardo_schema_version,
                 "user-agent": (
                     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-                    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150 Safari/537.36"
+                    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151 Safari/537.36"
                 ),
             },
         )
@@ -1292,11 +1297,25 @@ class LeonardoUpstream:
                 "UPSTREAM_MISSING_GENERATION_ID",
                 "Leonardo response did not contain generationId",
             )
-        cost = generated.get("apiCreditCost")
+        api_credit_cost = generated.get("apiCreditCost")
+        structured_cost = generated.get("cost")
+        structured_amount = (
+            structured_cost.get("amount")
+            if isinstance(structured_cost, dict)
+            else None
+        )
+        cost = (
+            api_credit_cost
+            if isinstance(api_credit_cost, (int, float))
+            else structured_amount
+        )
         return SubmitResult(
             generation_id=str(generation_id),
             api_credit_cost=int(cost) if isinstance(cost, (int, float)) else None,
-            response={"apiCreditCost": cost},
+            response={
+                "apiCreditCost": api_credit_cost,
+                "cost": structured_cost,
+            },
         )
 
     async def poll(

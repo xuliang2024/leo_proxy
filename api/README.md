@@ -73,9 +73,10 @@ VIDEO_SERVICE_UPSTREAM_MODE=mock
 `mock` 会在短时间内返回确定结构的结果，用于测试任务队列闭环。设置为 `leonardo` 后才会使用真实 GraphQL 上游；真实可用性还依赖有效账号、Token、余额、媒体 URL 和网络环境。
 
 环境变量示例见 [`.env.example`](.env.example)。所有后端变量使用 `VIDEO_SERVICE_` 前缀。
-Leonardo 私有 GraphQL 请求默认跟随当前网页使用的 Schema `latest`；可通过
+Leonardo 私有 GraphQL 请求默认固定为浏览器已验证的 Schema `1.274.2`；可通过
 `VIDEO_SERVICE_LEONARDO_SCHEMA_VERSION` 显式升级，升级时需同步运行 Seedance
-请求构造回归测试。
+请求构造回归测试。Generate 响应同时兼容旧 `apiCreditCost` 与新 `cost.amount`
+计费字段，模型 payload 保持不变。
 
 邮箱校验器按批领取租约后，以 `VIDEO_SERVICE_MAILBOX_VALIDATION_CONCURRENCY=10` 为上限并发
 执行 OAuth 刷新和 Graph 读取，并将整批状态一次提交；单条内部异常只回退该邮箱，不会中断其余

@@ -56,8 +56,10 @@ npm --prefix web audit --omit=dev
 LEO_PROXY_UPSTREAM_MODE=mock docker compose up -d --build
 ```
 
-Leonardo Schema 默认跟随当前 Web 版本 `latest`。如确需固定版本，可设置
-`LEO_PROXY_LEONARDO_SCHEMA_VERSION`。
+Leonardo Schema 默认固定为浏览器已验证版本 `1.274.2`。如确需覆盖，可设置
+`LEO_PROXY_LEONARDO_SCHEMA_VERSION`。2026-08-26 浏览器 Generate 请求新增
+`cost { amount unit }` 返回字段；适配器同时保留旧 `apiCreditCost` 解析，升级 Schema
+不改变各模型的请求参数。
 
 ## Cookie ZIP 验收
 

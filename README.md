@@ -124,7 +124,7 @@ LEO_PROXY_CONSOLE_PASSWORD=replace-with-console-password
 LEO_PROXY_MYSQL_ROOT_PASSWORD=replace-with-mysql-root-password
 LEO_PROXY_CREDENTIAL_MASTER_KEY=replace-with-32-byte-base64-key
 LEO_PROXY_UPSTREAM_MODE=leonardo
-LEO_PROXY_LEONARDO_SCHEMA_VERSION=latest
+LEO_PROXY_LEONARDO_SCHEMA_VERSION=1.274.2
 ```
 
 生成新的凭据加密主密钥：
